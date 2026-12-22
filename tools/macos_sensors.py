@@ -1,10 +1,15 @@
-# What psutil cannot read on macOS: chip temperature, CPU name, size of the internal disk, which card is the Wi-Fi.
+# What psutil cannot read on macOS: chip temperature, CPU clock speed, CPU name, size of the internal disk,
+# which card is the Wi-Fi.
 # No administrator rights needed. Every function returns None / empty when the Mac does not answer.
 
 import ctypes
 import ctypes.util
+import functools
+import plistlib
 import re
+import struct
 import subprocess
+from xml.parsers.expat import ExpatError
 
 # Temperature sensors of Apple Silicon are HID services (vendor page 0xff00, usage 5) answering temperature events
 _HID_PAGE_APPLE_VENDOR, _HID_USAGE_TEMPERATURE_SENSOR = 0xFF00, 5
@@ -93,6 +98,19 @@ def _output(*command):
         return subprocess.run(command, capture_output=True, text=True, timeout=5).stdout
     except (OSError, subprocess.TimeoutExpired):
         return ""
+
+
+@functools.lru_cache(maxsize=1)  # a property of the chip: it never changes
+def cpu_max_mhz():
+    """Highest clock speed of the performance cores in MHz, or None (Intel Macs).
+    psutil assumes the table is in Hz, but from the M4 on it is in kHz: 4512 MHz comes out as 4"""
+    try:
+        nodes = plistlib.loads(_output("ioreg", "-a", "-r", "-d1", "-n", "pmgr").encode())
+        table = next(node["voltage-states5-sram"] for node in nodes if "voltage-states5-sram" in node)
+        fastest = max(speed for speed, _voltage in struct.iter_unpack("<II", table))
+    except (plistlib.InvalidFileException, ValueError, ExpatError, StopIteration, TypeError, struct.error):
+        return None
+    return fastest / (1e6 if fastest > 1e8 else 1e3) or None
 
 
 def cpu_name():

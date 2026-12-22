@@ -132,6 +132,9 @@ class Cpu(sensors.Cpu):
     @staticmethod
     def frequency() -> float:
         try:
+            if sys.platform == "darwin":
+                import macos_sensors  # tools/, next to the igam3-screen program that runs this dashboard
+                return macos_sensors.cpu_max_mhz() or psutil.cpu_freq().current
             return psutil.cpu_freq().current
         except:
             return math.nan

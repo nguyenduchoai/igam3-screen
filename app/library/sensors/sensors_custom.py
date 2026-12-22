@@ -296,7 +296,11 @@ class Igam3CpuFreq(CustomDataSource):
 
     def as_string(self) -> str:
         try:
-            return f"{psutil.cpu_freq().current / 1000:.2f} GHz"
+            mhz = None
+            if sys.platform == "darwin":
+                import macos_sensors
+                mhz = macos_sensors.cpu_max_mhz()
+            return f"{(mhz or psutil.cpu_freq().current) / 1000:.2f} GHz"
         except Exception:
             return "-- GHz"
 

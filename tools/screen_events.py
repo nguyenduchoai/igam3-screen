@@ -143,6 +143,14 @@ def cpu_temperature():
     return max(values) if values else None
 
 
+def cpu_mhz():
+    mhz = None
+    if sys.platform == "darwin":
+        import macos_sensors
+        mhz = macos_sensors.cpu_max_mhz()
+    return mhz or psutil.cpu_freq().current
+
+
 def internet_ok():
     for host, port in (("1.1.1.1", 443), ("8.8.8.8", 53)):
         try:

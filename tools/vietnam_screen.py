@@ -221,7 +221,7 @@ class Stats:
         v = {"cpu": psutil.cpu_percent(interval=None)}
         v["cpu_temp"] = screen_events.cpu_temperature()
         try:
-            v["cpu_freq"] = psutil.cpu_freq().current / 1000
+            v["cpu_freq"] = screen_events.cpu_mhz() / 1000
         except (AttributeError, OSError, TypeError):
             v["cpu_freq"] = None
         memory = psutil.virtual_memory()
