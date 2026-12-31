@@ -67,11 +67,11 @@ A line with `QinHeng Electronics UsbMonitor` means it does.
    [Releases](https://github.com/nguyenduchoai/igam3-screen/releases) page.
 2. Open a terminal as your **normal user** (do not type `sudo`) and run:
    ```bash
-   bash igam3-screen-installer-1.6.0.run
+   bash igam3-screen-installer-1.8.0.run
    ```
    You can set the title and the language right away:
    ```bash
-   bash igam3-screen-installer-1.6.0.run --title "My node" --tag "Edge AI" --lang en
+   bash igam3-screen-installer-1.8.0.run --title "My node" --tag "Edge AI" --lang en
    ```
 3. Type your sudo password when asked. About 10 seconds later the small screen shows the dashboard.
 
@@ -459,7 +459,7 @@ bash packaging/build.sh
 
 This makes `dist/igam3-screen-installer-<VERSION>.run` (Linux, libraries included),
 `dist/igam3-screen-macos-<VERSION>.tar.gz` and `dist/igam3-screen-windows-<VERSION>.zip`. Publish them as a GitHub
-release, for example with the [GitHub CLI](https://cli.github.com/): `gh release create v1.7.0 dist/*`.
+release, for example with the [GitHub CLI](https://cli.github.com/): `gh release create v1.8.0 dist/*`.
 From a Mac, build inside an Ubuntu container (`docker run --platform linux/amd64 ubuntu:24.04`): the `.run` bundles
 Linux libraries.
 

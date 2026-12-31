@@ -64,11 +64,11 @@ Kết quả có dòng `QinHeng Electronics UsbMonitor` là đúng.
 1. Vào trang [Releases](https://github.com/nguyenduchoai/igam3-screen/releases), tải file `igam3-screen-installer-<phiên bản>.run`.
 2. Mở Terminal bằng **tài khoản thường** (không gõ `sudo`) và chạy:
    ```bash
-   bash igam3-screen-installer-1.6.0.run
+   bash igam3-screen-installer-1.8.0.run
    ```
    Có thể đặt sẵn tiêu đề và ngôn ngữ:
    ```bash
-   bash igam3-screen-installer-1.6.0.run --title "Tên máy" --tag "Edge AI" --lang vi
+   bash igam3-screen-installer-1.8.0.run --title "Tên máy" --tag "Edge AI" --lang vi
    ```
 3. Nhập mật khẩu sudo khi được hỏi. Khoảng 10 giây sau, màn nhỏ hiện bảng thông số.
 
@@ -447,7 +447,7 @@ bash packaging/build.sh
 
 Lệnh này tạo `dist/igam3-screen-installer-<VERSION>.run` (Linux, kèm thư viện), `dist/igam3-screen-macos-<VERSION>.tar.gz`
 và `dist/igam3-screen-windows-<VERSION>.zip`. Đưa các file đó lên một bản phát hành trên GitHub (Releases), ví dụ bằng
-[GitHub CLI](https://cli.github.com/): `gh release create v1.7.0 dist/*`.
+[GitHub CLI](https://cli.github.com/): `gh release create v1.8.0 dist/*`.
 Đóng gói từ máy Mac thì chạy trong container Ubuntu (`docker run --platform linux/amd64 ubuntu:24.04`), vì file `.run`
 chứa thư viện cho Linux.
 
