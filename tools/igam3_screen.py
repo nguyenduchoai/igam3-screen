@@ -1030,9 +1030,12 @@ def cmd_orientation(args):
     if args.orientation:
         custom["orientation"] = args.orientation
         save_theme_custom(custom)
-    print(tr("Hướng bảng thông số: ", "Dashboard orientation: ") + orientation_name(custom["orientation"]))
+    print(tr("Hướng màn hình: ", "Screen orientation: ") + orientation_name(custom["orientation"]))
     if args.orientation:
-        apply_dashboard_change()
+        if load_settings()["mode"] == "vietnam":  # drawn in this orientation too, whatever theme the dashboard uses
+            restart_if_running()
+        else:
+            apply_dashboard_change()
     else:
         print(tr("Đổi: igam3-screen orientation portrait   (màn dựng đứng; bị ngược thì: igam3-screen rotate)",
                  "Change: igam3-screen orientation portrait   (screen standing upright; upside down: igam3-screen rotate)"))
@@ -1727,8 +1730,8 @@ def main():
     p = add("blocks", cmd_blocks, "xem / bật / tắt các khối trên bảng thông số, ví dụ: blocks ssd=off",
             "show / turn on / turn off the dashboard blocks, for example: blocks ssd=off")
     p.add_argument("changes", nargs="*", metavar=tr("khối=on|off", "block=on|off"))
-    p = add("orientation", cmd_orientation, "bảng thông số nằm ngang hay dựng đứng (theme iGam3)",
-            "dashboard in landscape or portrait, for a screen standing upright (iGam3 theme)")
+    p = add("orientation", cmd_orientation, "bảng thông số (theme iGam3) và Vietnam Theme nằm ngang hay dựng đứng",
+            "dashboard (iGam3 theme) and Vietnam Theme in landscape or portrait, for a screen standing upright")
     p.add_argument("orientation", nargs="?", choices=["landscape", "portrait"])
     p = add("splash", cmd_splash, "tạo ảnh giới thiệu với chữ của bạn và hiện lên màn hình",
             "make a splash picture with your own text and show it")
