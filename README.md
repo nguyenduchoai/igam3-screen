@@ -298,7 +298,8 @@ A main screen with a Vietnamese soul: red lacquer and gold leaf, the sun and fly
 drums, a lotus, the time, the solar date, the lunar date in the traditional way (*17 tháng Tám · Bính Ngọ*) with the
 can chi of the day and month and the lunar holidays, the moonphase window of Swiss watches (next full and new moon,
 share lit), the weather, and every value of the dashboard: CPU (load, temperature, clock), RAM, SSD, GPU (Intel
-integrated graphics too), network, uptime, ping, IP.
+integrated graphics too), network, uptime, ping, IP. On a Mac, where no GPU can be read, the GPU card shows the Claude
+usage instead: the 5-hour session, the time left in it, and the week.
 
 ```bash
 igam3-screen mode vietnam            # or: igam3-screen vietnam

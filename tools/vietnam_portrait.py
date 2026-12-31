@@ -2,7 +2,6 @@
 # subscription is used (5-hour session and week, as Claude Code's /usage) and the AI tokens of today.
 
 import socket
-import time
 
 from PIL import Image, ImageDraw
 
@@ -13,27 +12,14 @@ import moon
 import weather
 from i18n import tr
 from vietnam_screen import (CREAM, GOLD, GOLD_DARK, GOLD_LIGHT, JADE, LACQUER_BOTTOM, LACQUER_TOP, MONO_BOLD, MUTED,
-                            PANEL, RED, ROBOTO, ROBOTO_BOLD, ROBOTO_MEDIUM, VietnamScreen, drum, fit, font, human_duration,
-                            logo_badge, lotus, lunar_texts, solar_text, star, tomorrow_text)
+                            PANEL, RED, ROBOTO, ROBOTO_BOLD, ROBOTO_MEDIUM, VietnamScreen, countdown, drum, fit, font,
+                            human_duration, level_color, logo_badge, lotus, lunar_texts, solar_text, star, tomorrow_text)
 
 W, H = 320, 480
 CARD_W, CARD_H = 145, 58
 CARDS = {"cpu": (12, 322), "ram": (163, 322), "ssd": (12, 386), "system": (163, 386)}
 AI = (12, 194, W - 12, 314)
 DIVIDER_Y = 184
-
-
-def countdown(resets):
-    left = max(0, int(resets - time.time()))
-    days, rest = divmod(left, 86400)
-    hours, minutes = rest // 3600, rest % 3600 // 60
-    if days:
-        return tr(f"còn {days} ngày {hours}g", f"{days}d {hours}h left")
-    return tr(f"còn {hours}g {minutes:02d}p", f"{hours}h {minutes:02d}m left")
-
-
-def level_color(percent):
-    return RED if percent >= 85 else GOLD if percent >= 50 else JADE
 
 
 class PortraitScreen(VietnamScreen):

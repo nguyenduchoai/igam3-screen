@@ -290,7 +290,8 @@ Màn hình đậm đà bản sắc Việt: nền sơn mài đỏ son và vàng k
 giờ, ngày dương lịch, ngày âm lịch theo lối truyền thống (*17 tháng Tám · Bính Ngọ*) kèm can chi của ngày, tháng và
 các ngày lễ âm lịch; ô pha Mặt Trăng kiểu đồng hồ Thụy Sĩ (ngày trăng tròn, trăng non kế tiếp, phần trăng sáng); thời
 tiết; và đủ các thông số như bảng thông số: CPU (tải, nhiệt độ, xung), RAM, SSD, GPU (cả đồ hoạ Intel onboard), mạng,
-thời gian chạy, ping, IP.
+thời gian chạy, ping, IP. Trên máy Mac không đọc được GPU nên ô GPU hiện mức dùng gói Claude: phiên 5 giờ, thời gian
+còn lại của phiên, và cả tuần.
 
 ```bash
 igam3-screen mode vietnam            # hoặc: igam3-screen vietnam

@@ -6,6 +6,7 @@
 import datetime
 import math
 import socket
+import sys
 import threading
 import time
 from pathlib import Path
@@ -13,6 +14,7 @@ from pathlib import Path
 import psutil
 from PIL import Image, ImageChops, ImageDraw, ImageFont
 
+import claude_usage
 import i18n
 import lunar
 import moon
@@ -180,6 +182,19 @@ def human_duration(seconds):
     return (f"{days}{tr(' ngày ', 'd ')}" if days else "") + f"{hours:02d}:{minutes:02d}"
 
 
+def countdown(resets):
+    left = max(0, int(resets - time.time()))
+    days, rest = divmod(left, 86400)
+    hours, minutes = rest // 3600, rest % 3600 // 60
+    if days:
+        return tr(f"còn {days} ngày {hours}g", f"{days}d {hours}h left")
+    return tr(f"còn {hours}g {minutes:02d}p", f"{hours}h {minutes:02d}m left")
+
+
+def level_color(percent):
+    return RED if percent >= 85 else GOLD if percent >= 50 else JADE
+
+
 class Stats:
     """Values of the computer, read every 2 s; ping in the background every 5 s"""
 
@@ -326,7 +341,7 @@ class VietnamScreen:
         small = drum(28, GOLD + (255,))
         img.alpha_composite(small, (W // 2 - 14, 144))
         # Panels and their labels
-        labels = {"cpu": "CPU", "ram": "RAM", "ssd": tr("Ổ SSD", "SSD"), "gpu": "GPU", "net": tr("MẠNG", "NETWORK"),
+        labels = {"cpu": "CPU", "ram": "RAM", "ssd": tr("Ổ SSD", "SSD"), "net": tr("MẠNG", "NETWORK"),
                   "system": tr("HỆ THỐNG", "SYSTEM")}
         panels = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         p = ImageDraw.Draw(panels)
@@ -334,7 +349,8 @@ class VietnamScreen:
             p.rounded_rectangle([x, y, x + CARD_W, y + CARD_H], radius=8, fill=PANEL, outline=GOLD_DARK + (255,), width=1)
         img.alpha_composite(panels)
         for key_, (x, y) in CARDS.items():
-            d.text((x + 10, y + 11), labels[key_], font=font(ROBOTO_BOLD, 11), fill=GOLD, anchor="lm")
+            if key_ in labels:  # the GPU card gets its label in render(): it can show Claude Code instead
+                d.text((x + 10, y + 11), labels[key_], font=font(ROBOTO_BOLD, 11), fill=GOLD, anchor="lm")
         x, y = CARDS["system"]
         d.text((x + 10, y + 31), tr("Đã chạy", "Uptime"), font=font(ROBOTO, 11), fill=MUTED, anchor="lm")
         d.text((x + 10, y + 47), "Ping", font=font(ROBOTO, 11), fill=MUTED, anchor="lm")
@@ -409,12 +425,17 @@ class VietnamScreen:
         self.card_value(d, "ram", values["ram"], f"{values['ram_used']:.1f}/{values['ram_total']:.1f} GB")
         self.card_value(d, "ssd", values["ssd"], f"{values['ssd_used']:.0f}/{values['ssd_total']:.0f} GB")
         gpu = values.get("gpu")
-        if gpu and gpu["load"] == gpu["load"]:  # not NaN
+        x, y = CARDS["gpu"]
+        has_gpu = gpu and gpu["load"] == gpu["load"]  # not NaN
+        claude = not has_gpu and sys.platform == "darwin"  # the only system where the Claude sign-in can be read
+        d.text((x + 10, y + 11), "CLAUDE CODE" if claude else "GPU", font=font(ROBOTO_BOLD, 11), fill=GOLD, anchor="lm")
+        if has_gpu:
             sub = " · ".join(x for x in (f"{gpu['memory']:.0f} MB" if gpu["memory"] == gpu["memory"] else "",
                                          f"{gpu['temp']:.0f}°C" if gpu["temp"] == gpu["temp"] else "") if x)
             self.card_value(d, "gpu", gpu["load"], sub)
+        elif claude:
+            self.claude_card(d, x, y)
         else:
-            x, y = CARDS["gpu"]
             d.text((x + 10, y + 36), tr("Không đọc được", "Not available"), font=font(ROBOTO, 12), fill=MUTED, anchor="lm")
         x, y = CARDS["net"]
         d.text((x + CARD_W - 10, y + 11), values["iface"], font=fit(d, values["iface"], ROBOTO, 10, 70), fill=MUTED, anchor="rm")
@@ -438,6 +459,31 @@ class VietnamScreen:
         if self.name:
             d.text((W - 14, 305), self.name, font=fit(d, self.name, ROBOTO_MEDIUM, 11, 200), fill=GOLD, anchor="rm")
         return img.convert("RGB")
+
+    def claude_card(self, d, x, y):
+        """5-hour session and week of the Claude subscription, with the time left in the session"""
+        usage = claude_usage.usage()
+        right = x + CARD_W - 10
+        if not usage.session and not usage.week:
+            message = {"loading": tr("Đang lấy số liệu…", "Getting the usage…"),
+                       "signed_out": tr("Mở Claude Code để đăng nhập", "Open Claude Code to sign in"),
+                       "error": tr("Chưa lấy được số liệu", "Usage not available")}.get(usage.state, "")
+            d.text((x + 10, y + 36), message, font=fit(d, message, ROBOTO, 11, CARD_W - 20), fill=MUTED, anchor="lm")
+            return
+        if usage.session and usage.session["resets"]:
+            left = countdown(usage.session["resets"])
+            d.text((right, y + 11), left, font=fit(d, left, ROBOTO, 10, 58), fill=MUTED, anchor="rm")
+        for label, window, row in ((tr("5 giờ", "5 h"), usage.session, y + 31), (tr("Tuần", "Week"), usage.week, y + 47)):
+            d.text((x + 10, row), label, font=font(ROBOTO, 11), fill=MUTED, anchor="lm")
+            if not window:
+                continue
+            percent = window["percent"]
+            x0, x1 = x + 44, right - 38
+            d.rounded_rectangle([x0, row - 3, x1, row + 3], radius=3, fill=(20, 4, 4))
+            filled = x0 + (x1 - x0) * max(0.0, min(100.0, percent)) / 100
+            if filled > x0 + 2:
+                d.rounded_rectangle([x0, row - 3, filled, row + 3], radius=3, fill=level_color(percent))
+            d.text((right, row), f"{percent:.0f}%", font=font(ROBOTO_BOLD, 13), fill=level_color(percent), anchor="rm")
 
     def card_value(self, d, key, percent, sub):
         x, y = self.CARDS[key]
